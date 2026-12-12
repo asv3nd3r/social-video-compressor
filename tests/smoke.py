@@ -23,9 +23,14 @@ def run(*args, reject=False):
         [str(arg) for arg in args], stdin=subprocess.DEVNULL, capture_output=True,
         timeout=120, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
     )
-    if (result.returncode != 0) != reject:
+    # FFmpeg 6.1 can report a decoding error on stderr and still exit 0
+    # with -xerror. Keep the CLI contract stricter: it must exit nonzero.
+    error_log = (args[0] in ("ffmpeg", "ffprobe") and
+                 ("-v", "error") in zip(args, args[1:]) and bool(result.stderr.strip()))
+    failed = result.returncode != 0 or error_log
+    if failed != reject:
         detail = (result.stderr + result.stdout).decode("utf-8", "replace")[-2400:]
-        raise AssertionError(f"{args!r}: unexpected exit {result.returncode}\n{detail}")
+        raise AssertionError(f"{args!r}: unexpected result (exit {result.returncode})\n{detail}")
     return result.stderr if reject else result.stdout
 
 
