@@ -1,4 +1,4 @@
 interface:
-  display_name: "Сжатие видео для Telegram"
-  short_description: "Сжимает ролики до 720p и проверяет результат"
-  default_prompt: "Используй $tg-compress, чтобы сжать это видео для Telegram и сравнить размер с исходным."
+  display_name: "Telegram Video Compressor"
+  short_description: "Compress local videos for Telegram and verify the result"
+  default_prompt: "Use $tg-compress to prepare this video for Telegram and compare the original and compressed file sizes."

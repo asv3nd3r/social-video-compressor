@@ -1,20 +1,35 @@
 # tg-compress
 
-Compress local videos for Telegram with FFmpeg. This [Agent Skill](.agents/skills/tg-compress/SKILL.md) helps Codex choose a preset, create a separate MP4 and check the result. It runs locally and leaves posting to you.
+Compress local videos for Telegram with FFmpeg. This [Agent Skill](.agents/skills/tg-compress/SKILL.md) helps an agent choose one of four presets, create a separate MP4 and verify the result. Your original stays intact. The skill does not post or upload videos.
 
 **Requirements** · FFmpeg 5.0+ with `libx264`, AAC and `ffprobe` on your PATH. The [direct commands](.agents/skills/tg-compress/references/presets.md) work without Python. The optional helper needs Python 3.9+ and uses only the standard library.
 
-## Use with Codex
+## Use with your agent
 
-Open this repository in Codex, or copy the entire [`tg-compress` folder](.agents/skills/tg-compress) to `.agents/skills/` in a project or `~/.agents/skills/` for personal use. Keep the reference file and script together. See the [Codex skills guide](https://learn.chatgpt.com/docs/build-skills) for discovery and installation.
+The skill follows the [Agent Skills format](https://agentskills.io/specification). Choose an agent that can read local files and run FFmpeg. Copy the entire [`tg-compress` folder](.agents/skills/tg-compress) into **one** of the parent directories below. Use the project directory for one repository or the personal directory for all projects.
 
-Try a request in English or Russian.
+| Agent | Project directory | Personal directory | Explicit invocation |
+| --- | --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` | `/tg-compress` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `~/.agents/skills/` | `$tg-compress` |
+| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `.github/skills/` | `~/.copilot/skills/` | `/tg-compress` |
+| [OpenCode v2](https://opencode.ai/docs/skills/) | `.agents/skills/` | `~/.agents/skills/` | `@tg-compress` |
 
-> $tg-compress Prepare my screen recording for Telegram. Use mono for speech and compare the two file sizes.
+For example, Claude Code should find `.claude/skills/tg-compress/SKILL.md` in your project. Codex and OpenCode can discover the existing `.agents/skills/tg-compress/` directory when you open this repository. For another compatible agent, use its documented skill directory.
 
-> $tg-compress Ужми этот ролик для ТГ. Сохрани стерео и проверь, что надписи читаются.
+Keep `references/presets.md` alongside the instructions and scripts. It contains the commands used by both the agent and the Python helper. The optional [OpenAI interface metadata](.agents/skills/tg-compress/agents/openai.yaml) provides a display name and suggested prompt for clients that use it.
 
-> $tg-compress Inspect this recording and report its bitrate and MB per minute without converting it.
+The table lists documented installation paths and invocation syntax. The automated tests exercise FFmpeg and the helper independently of the agent interface.
+
+## Example requests
+
+Ask naturally or prefix a request with the invocation from the table.
+
+> Prepare my screen recording for Telegram. Use mono for speech and compare the two file sizes.
+
+> Ужми этот ролик для ТГ. Сохрани стерео и проверь, что надписи читаются.
+
+> Inspect the encoding settings of this Telegram clip and report its bitrate and MB per minute without converting it.
 
 ## Choose a preset
 
