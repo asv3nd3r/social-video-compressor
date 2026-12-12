@@ -5,7 +5,7 @@ __pycache__/
 Thumbs.db
 .env
 .env.*
-.tg-*/
+.social-video-*/
 *.mp4
 *.mov
 *.mkv

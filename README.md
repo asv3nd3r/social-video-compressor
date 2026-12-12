@@ -1,23 +1,23 @@
-# tg-compress
+# Social Video Compressor
 
-Compress local videos for Telegram with FFmpeg. This [Agent Skill](.agents/skills/tg-compress/SKILL.md) helps an agent choose one of four presets, create a separate MP4 and verify the result. Your original stays intact. The skill does not post or upload videos.
+Compress videos locally with FFmpeg for social media, messaging apps, and online sharing. This [Agent Skill](.agents/skills/social-video-compressor/SKILL.md) helps an agent choose one of four presets, create a separate MP4 and verify the result. Your original stays intact. The skill does not post or upload videos.
 
-**Requirements** · FFmpeg 5.0+ with `libx264`, AAC and `ffprobe` on your PATH. The [direct commands](.agents/skills/tg-compress/references/presets.md) work without Python. The optional helper needs Python 3.9+ and uses only the standard library.
+**Requirements** · FFmpeg 5.0+ with `libx264`, AAC and `ffprobe` on your PATH. The [direct commands](.agents/skills/social-video-compressor/references/presets.md) work without Python. The optional helper needs Python 3.9+ and uses only the standard library.
 
 ## Use with your agent
 
-The skill follows the [Agent Skills format](https://agentskills.io/specification). Choose an agent that can read local files and run FFmpeg. Copy the entire [`tg-compress` folder](.agents/skills/tg-compress) into **one** of the parent directories below. Use the project directory for one repository or the personal directory for all projects.
+The skill follows the [Agent Skills format](https://agentskills.io/specification). Choose an agent that can read local files and run FFmpeg. Copy the entire [`social-video-compressor` folder](.agents/skills/social-video-compressor) into **one** of the parent directories below. Use the project directory for one repository or the personal directory for all projects.
 
 | Agent | Project directory | Personal directory | Explicit invocation |
 | --- | --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` | `/tg-compress` |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `~/.agents/skills/` | `$tg-compress` |
-| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `.github/skills/` | `~/.copilot/skills/` | `/tg-compress` |
-| [OpenCode v2](https://opencode.ai/docs/skills/) | `.agents/skills/` | `~/.agents/skills/` | `@tg-compress` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` | `/social-video-compressor` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `~/.agents/skills/` | `$social-video-compressor` |
+| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `.github/skills/` | `~/.copilot/skills/` | `/social-video-compressor` |
+| [OpenCode v2](https://opencode.ai/docs/skills/) | `.agents/skills/` | `~/.agents/skills/` | `@social-video-compressor` |
 
-For example, Claude Code should find `.claude/skills/tg-compress/SKILL.md` in your project. Codex and OpenCode can discover the existing `.agents/skills/tg-compress/` directory when you open this repository. For another compatible agent, use its documented skill directory.
+For example, Claude Code should find `.claude/skills/social-video-compressor/SKILL.md` in your project. Codex and OpenCode can discover the existing `.agents/skills/social-video-compressor/` directory when you open this repository. For another compatible agent, use its documented skill directory.
 
-Keep `references/presets.md` alongside the instructions and scripts. It contains the commands used by both the agent and the Python helper. The optional [OpenAI interface metadata](.agents/skills/tg-compress/agents/openai.yaml) provides a display name and suggested prompt for clients that use it.
+Keep `references/presets.md` alongside the instructions and scripts. It contains the commands used by both the agent and the Python helper. The optional [OpenAI interface metadata](.agents/skills/social-video-compressor/agents/openai.yaml) provides a display name and suggested prompt for clients that use it.
 
 The table lists documented installation paths and invocation syntax. The automated tests exercise FFmpeg and the helper independently of the agent interface.
 
@@ -25,13 +25,17 @@ The table lists documented installation paths and invocation syntax. The automat
 
 Ask naturally or prefix a request with the invocation from the table.
 
-> Prepare my screen recording for Telegram. Use mono for speech and compare the two file sizes.
+> Compress my screen recording for a social media post. Use mono for speech and compare the two file sizes.
 
 > Ужми этот ролик для ТГ. Сохрани стерео и проверь, что надписи читаются.
 
-> Inspect the encoding settings of this Telegram clip and report its bitrate and MB per minute without converting it.
+> Compress this gameplay clip for Discord. Keep the stereo audio and compare file sizes.
+
+> Inspect the encoding settings of this clip and report its bitrate and MB per minute without converting it.
 
 ## Choose a preset
+
+Choose based on the footage and audio. The same presets work for Telegram, WhatsApp, Discord and other apps. If the destination has a file size limit, include it in your request.
 
 | Profile | Use for | x264 | Audio when present |
 | --- | --- | --- | --- |
@@ -49,9 +53,9 @@ The presets export H.264 SDR with MP4 fast start. They preserve orientation, fit
 Run from the repository root. Use `python` or `py -3` where appropriate.
 
 ```sh
-python3 .agents/skills/tg-compress/scripts/compress.py check
-python3 .agents/skills/tg-compress/scripts/compress.py inspect "input.mp4"
-python3 .agents/skills/tg-compress/scripts/compress.py encode "input.mp4" "output.mp4" --profile voice
+python3 .agents/skills/social-video-compressor/scripts/compress.py check
+python3 .agents/skills/social-video-compressor/scripts/compress.py inspect "input.mp4"
+python3 .agents/skills/social-video-compressor/scripts/compress.py encode "input.mp4" "output.mp4" --profile voice
 ```
 
 The helper reads the same recipes used by the agent. It stages the output, checks the selected streams and reports sizes, percentage saved and warnings as JSON. It refuses to overwrite existing files. Successful encoding does not measure subjective quality. Review fine text and motion at matching timestamps.

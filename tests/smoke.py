@@ -1,4 +1,4 @@
-"""Offline smoke test for tg-compress. Run with Python 3.9+ from any directory."""
+"""Offline smoke test for Social Video Compressor. Run with Python 3.9+ from any directory."""
 
 import hashlib
 import json
@@ -10,7 +10,7 @@ import tempfile
 from fractions import Fraction
 
 
-CLI = Path(__file__).resolve().parents[1] / ".agents" / "skills" / "tg-compress" / "scripts" / "compress.py"
+CLI = Path(__file__).resolve().parents[1] / ".agents" / "skills" / "social-video-compressor" / "scripts" / "compress.py"
 
 
 def require(ok, message):
@@ -214,7 +214,7 @@ def test():
 
 if __name__ == "__main__":
     original_directory = Path.cwd()
-    with tempfile.TemporaryDirectory(prefix="tg-compress-qa-") as temp:
+    with tempfile.TemporaryDirectory(prefix="social-video-compressor-qa-") as temp:
         try:
             os.chdir(temp)
             test()

@@ -191,7 +191,7 @@ def encode(source, target, profile):
     if before["video_tracks"] > 1 or before["audio_tracks"] > 1 or before["subtitles"]:
         warnings.append("Only the first video and first audio are kept. Soft subtitles are omitted.")
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".tg-", dir=str(target.parent)) as folder:
+    with tempfile.TemporaryDirectory(prefix=".social-video-", dir=str(target.parent)) as folder:
         temp = Path(folder) / "encoded.mp4"
         command = recipe(profile, source, temp)
         channels = int(command[command.index("-ac") + 1])
@@ -211,7 +211,7 @@ def encode(source, target, profile):
 
 def check():
     versions = {tool: run(tool, "-version").splitlines()[0] for tool in ("ffmpeg", "ffprobe")}
-    with tempfile.TemporaryDirectory(prefix="tg-check-") as directory:
+    with tempfile.TemporaryDirectory(prefix="social-video-check-") as directory:
         src = Path(directory) / "test source.mp4"
         dst = Path(directory) / "out.mp4"
         run("ffmpeg", "-nostdin", "-v", "error", "-n", "-f", "lavfi", "-i",
