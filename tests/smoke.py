@@ -171,6 +171,44 @@ def test_single_frame(folder):
     print("PASS single frame retained when capping 120 fps at 30 fps")
 
 
+def audio_hash(path):
+    return run("ffmpeg", "-nostdin", "-v", "error", "-i", path, "-map", "0:a:0",
+               "-c:a", "copy", "-f", "hash", "-")
+
+
+def test_quality(folder, landscape):
+    output = folder / "quality.mp4"
+    report = cli("encode", landscape, output, "--profile", "quality")
+    verify(output, 1920, 1080, 25, 2)
+    require(report["audio_mode"] == "copy" and audio_hash(output) == audio_hash(landscape),
+            "quality changed stereo AAC packets")
+    print("PASS quality: Full HD preserved, stereo AAC payload identical")
+
+    source, output = Path("tall.mp4"), folder / "tall.mp4"
+    make(source, "1152x2048", 60)
+    report = cli("encode", source, output, "--profile", "quality")
+    verify(output, 1080, 1920, 30, 0)
+    require(report["audio_mode"] == "silent", "unexpected audio report")
+    print("PASS quality: oversized portrait capped at 1080x1920, 30 fps, silent")
+
+    for codec, channels in [("aac", 1), ("pcm_s16le", 1), ("pcm_s16le", 6)]:
+        source = Path(f"{codec}-{channels}.mov")
+        output = folder / source.with_suffix(".mp4")
+        run("ffmpeg", "-nostdin", "-v", "error", "-n", "-f", "lavfi", "-i",
+            "testsrc2=s=320x180:r=24:d=1", "-f", "lavfi", "-i", "sine=d=1",
+            "-c:v", "libx264", "-preset", "ultrafast", "-c:a", codec, "-ac", channels, source)
+        report = cli("encode", source, output, "--profile", "quality")
+        verify(output, 320, 180, 24, min(channels, 2))
+        if codec == "aac":
+            require(report["audio_mode"] == "copy" and audio_hash(output) == audio_hash(source),
+                    "quality changed mono AAC packets")
+        else:
+            require(report["audio_mode"] == "encode", "expected AAC fallback")
+        if channels > 2:
+            require(any("downmix" in w.lower() for w in report["warnings"]), "missing downmix warning")
+        print(f"PASS quality: {codec} {channels}ch, {report['audio_mode']}, no upscaling")
+
+
 def test():
     cli("check")
     landscape = Path("Экран [тест] & (100%) ! '1'.mp4")
@@ -206,6 +244,7 @@ def test():
     require(len(list(folder.iterdir())) == 4, "unexpected output or temporary files")
     require(all(digest(p) == old for p, old in originals.items()), "an input changed")
     print("PASS PQ rejection, all originals intact")
+    test_quality(folder, landscape)
     test_corrupt_input(folder)
     test_selected_tracks(folder)
     test_rotation(folder)

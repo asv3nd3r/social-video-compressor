@@ -1,4 +1,4 @@
-"""Optional automation for the FFmpeg recipes in references/presets.md."""
+"""Compress local videos with FFmpeg and verify the resulting MP4."""
 
 import argparse
 import json
@@ -14,7 +14,7 @@ from fractions import Fraction
 from pathlib import Path
 
 
-PROFILES = ("voice", "stereo", "action", "sample")
+PROFILES = ("voice", "stereo", "action", "quality", "sample")
 RECIPES = Path(__file__).resolve().parents[1] / "references" / "presets.md"
 
 
@@ -128,15 +128,17 @@ def inspect(path):
         "pixel_format": video.get("pix_fmt"), "video_kbps": kbps(video), "hdr": hdr,
         "video_tracks": len(videos), "audio_tracks": len(audios),
         "subtitles": sum(s["codec_type"] == "subtitle" for s in streams),
+        "audio_profile": audio.get("profile"),
         "audio": audio.get("codec_name"), "channels": audio.get("channels"), "audio_kbps": kbps(audio),
     }
 
 
-def verify(before, after, channels):
+def verify(before, after, channels, profile):
+    long_edge, short_edge = (1920, 1080) if profile == "quality" else (1280, 720)
     if (after["video"] != "h264" or after["pixel_format"] != "yuv420p"
             or not 0 < (after["fps"] or 0) <= 30.001
-            or max(after["width"], after["height"]) > 1280
-            or min(after["width"], after["height"]) > 720):
+            or max(after["width"], after["height"]) > long_edge
+            or min(after["width"], after["height"]) > short_edge):
         raise RuntimeError("The output video does not match the requested preset.")
     if not after["axis_aligned"] or (before["width"] - before["height"]) * (after["width"] - after["height"]) < 0:
         raise RuntimeError("Output orientation changed.")
@@ -177,6 +179,24 @@ def publish(temp, target):
                 raise
 
 
+def configure_audio(command, before, profile):
+    """Apply the quality recipe's audio rules and return expected output channels."""
+    if not before["audio_tracks"]:
+        return None, "silent"
+    if profile == "quality":
+        channels = before["channels"]
+        if (before["audio"] == "aac" and before["audio_profile"] == "LC"
+                and channels in (1, 2)):
+            command[command.index("-c:a") + 1] = "copy"
+            for option in ("-ar", "-ac", "-b:a"):
+                i = command.index(option)
+                del command[i:i + 2]
+            return channels, "copy"
+        if channels == 1:
+            command[command.index("-ac") + 1] = "1"
+    return int(command[command.index("-ac") + 1]), "encode"
+
+
 def encode(source, target, profile):
     if target.suffix.lower() != ".mp4":
         raise ValueError("Choose a destination ending in .mp4.")
@@ -194,18 +214,18 @@ def encode(source, target, profile):
     with tempfile.TemporaryDirectory(prefix=".social-video-", dir=str(target.parent)) as folder:
         temp = Path(folder) / "encoded.mp4"
         command = recipe(profile, source, temp)
-        channels = int(command[command.index("-ac") + 1])
-        if (before["channels"] or 0) > channels:
+        channels, audio_mode = configure_audio(command, before, profile)
+        if channels and (before["channels"] or 0) > channels:
             warnings.append(f"Audio downmixed to {channels} channel(s).")
         run(*command)
         after = inspect(temp)
-        verify(before, after, channels)
+        verify(before, after, channels, profile)
         publish(temp, target)
     after["path"] = str(target)
     saved = round(100 * (1 - after["bytes"] / before["bytes"]), 2)
     if saved <= 0:
         warnings.append("The copy is not smaller. Keep the original if it already fits.")
-    return {"profile": profile, "saved_percent": saved, "original": before,
+    return {"profile": profile, "audio_mode": audio_mode, "saved_percent": saved, "original": before,
             "result": after, "warnings": warnings}
 
 
@@ -229,10 +249,10 @@ def main():
     commands.add_parser("check", help="Test FFmpeg and ffprobe on a temporary synthetic clip")
     probe = commands.add_parser("inspect", help="Read metadata without encoding")
     probe.add_argument("source", type=Path)
-    export = commands.add_parser("encode", help="Create a verified 720p-or-smaller SDR MP4")
+    export = commands.add_parser("encode", help="Create an SDR MP4 up to 1080p for quality or 720p otherwise")
     export.add_argument("source", type=Path)
     export.add_argument("destination", type=Path)
-    export.add_argument("--profile", choices=tuple(PROFILES), default="stereo")
+    export.add_argument("--profile", choices=PROFILES, default="stereo")
     args = parser.parse_args()
     try:
         if args.command == "check":
