@@ -1,6 +1,7 @@
 ---
 name: social-video-compressor
 description: Compress local videos for social media and messaging apps (Telegram, WhatsApp, Discord). Inspect encoding, export smaller MP4s and compare sizes. Includes «сожми для телеги».
+license: MIT
 ---
 
 # Social Video Compressor
