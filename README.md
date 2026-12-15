@@ -1,12 +1,41 @@
-# Social Video Compressor
+# Social Video Compressor Skill for AI Agents
 
-Compress videos locally with FFmpeg for social media, messaging apps, and online sharing. This [Agent Skill](.agents/skills/social-video-compressor/SKILL.md) helps an agent choose a preset, create a separate MP4 and verify the result. Your original stays intact. The skill does not post or upload videos.
+[![Latest release](https://img.shields.io/github/v/release/asv3nd3r/social-video-compressor-skill)](https://github.com/asv3nd3r/social-video-compressor-skill/releases/latest)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Test FFmpeg presets](https://github.com/asv3nd3r/social-video-compressor-skill/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/asv3nd3r/social-video-compressor-skill/actions/workflows/test.yml)
 
-**Requirements** · FFmpeg 5.0+ with `libx264`, AAC and `ffprobe` on your PATH. When Python 3.9+ is available, use the bundled script for automatic checks. It uses only the standard library. The [direct commands](.agents/skills/social-video-compressor/references/presets.md) work without Python.
+Compress videos locally with FFmpeg in **Codex, Claude Code** and other [Agent Skills](https://agentskills.io/) clients. Get a verified MP4 copy and a size comparison. Your original stays intact. The skill never uploads your video.
 
-## Use with your agent
+## Install
 
-The skill follows the [Agent Skills format](https://agentskills.io/specification). Choose an agent that can read local files and run FFmpeg. Copy the entire [`social-video-compressor` folder](.agents/skills/social-video-compressor) into **one** of the parent directories below. Use the project directory for one repository or the personal directory for all projects.
+Run this from your project root and choose your agent when prompted.
+
+```sh
+npx skills add asv3nd3r/social-video-compressor-skill
+```
+
+[Download the install ZIP](https://github.com/asv3nd3r/social-video-compressor-skill/releases/latest/download/social-video-compressor-skill.zip) · [View on Skills.sh](https://www.skills.sh/asv3nd3r/social-video-compressor-skill/social-video-compressor) · [Skills CLI](https://github.com/vercel-labs/skills)
+
+**Requirements** · FFmpeg 5.0+ with `libx264`, AAC and `ffprobe` on your PATH. The optional Python 3.9+ helper uses only the standard library. The [direct FFmpeg commands](.agents/skills/social-video-compressor/references/presets.md) also work without Python.
+
+Or paste this into your agent to install the skill in the current project.
+
+```text
+Install https://github.com/asv3nd3r/social-video-compressor-skill in this project.
+Copy the entire .agents/skills/social-video-compressor folder into .agents/skills/
+for Codex or .claude/skills/ for Claude Code. Keep the subfolders intact.
+Do not overwrite an existing installation. Check for FFmpeg and ffprobe.
+If Python 3.9+ is available, run scripts/compress.py check from the skill folder.
+```
+
+Then try this request with a local video.
+
+> Compress this podcast teaser for Telegram. Keep Full HD and the original AAC audio if possible. Compare the file sizes.
+
+<details>
+<summary>Manual installation, agent directories and invocation commands</summary>
+
+Extract the `social-video-compressor` folder from the install ZIP or copy [the skill folder](.agents/skills/social-video-compressor) from this repository. Place it in **one** directory below. Use a project directory for one repository or a personal directory for all projects.
 
 | Agent | Project directory | Personal directory | Explicit invocation |
 | --- | --- | --- | --- |
@@ -15,21 +44,31 @@ The skill follows the [Agent Skills format](https://agentskills.io/specification
 | [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `.github/skills/` | `~/.copilot/skills/` | `/social-video-compressor` |
 | [OpenCode v2](https://opencode.ai/docs/skills/) | `.agents/skills/` | `~/.agents/skills/` | `@social-video-compressor` |
 
-For example, Claude Code should find `.claude/skills/social-video-compressor/SKILL.md` in your project. Codex and OpenCode can discover the existing `.agents/skills/social-video-compressor/` directory when you open this repository. For another compatible agent, use its documented skill directory.
+For example, Codex should find `.agents/skills/social-video-compressor/SKILL.md` in your project. Keep `references/presets.md` alongside the scripts because the Python helper reads the FFmpeg commands from it. If the skill does not appear, start a new chat in the project.
 
-Keep `references/presets.md` alongside the instructions and scripts. It contains the commands used by both the agent and the Python helper. The optional [OpenAI interface metadata](.agents/skills/social-video-compressor/agents/openai.yaml) provides a display name and suggested prompt for clients that use it.
+The table lists documented paths and invocation syntax. The automated tests exercise FFmpeg and the helper independently of each agent interface.
 
-The table lists documented installation paths and invocation syntax. The automated tests exercise FFmpeg and the helper independently of the agent interface.
+</details>
+
+## Example results
+
+We compressed the same 37-second podcast teaser twice, starting from the original each time. The source was a 1920×1080 H.264 MP4 at 25 fps with stereo AAC-LC audio.
+
+| Profile | Resolution | File size | Space saved | Audio |
+| --- | --- | ---: | ---: | --- |
+| Original | 1920×1080 | 14.09 MB | — | Stereo AAC-LC |
+| `quality` | 1920×1080 | 4.61 MB | 67.3% | Original audio copied |
+| `stereo` | 1280×720 | 2.34 MB | 83.4% | Stereo AAC re-encoded |
+
+Both copies retained 25 fps. The `quality` audio matched the source byte for byte. We measured local files before upload using v0.1.0 and FFmpeg 9.0.2 on macOS (1 MB = 1,000,000 bytes). Results vary by source. Already compressed clips can grow when re-encoded.
 
 ## Example requests
 
-Ask naturally or prefix a request with the invocation from the table.
+Ask in your own words or use the explicit invocation for your agent.
 
 > Compress my screen recording for a social media post. Use mono for speech and compare the two file sizes.
 
-> Ужми этот ролик для ТГ. Сохрани стерео и проверь, что надписи читаются.
-
-> Compress this podcast teaser for Telegram. Keep Full HD and preserve the original AAC audio.
+> Compress this clip for Telegram. Keep stereo audio and check that the captions are readable.
 
 > Compress this gameplay clip for Discord. Keep the stereo audio and compare file sizes.
 
@@ -73,3 +112,7 @@ python3 tests/smoke.py
 ```
 
 The suite generates short synthetic clips in a temporary directory. It covers all presets, AAC packet preservation, audio conversion and selection, rotation, silent input, Unicode paths, fast start, invalid input, HDR detection and overwrite protection. The suite and the `check` command use FFmpeg's `lavfi` test sources. No personal footage is required.
+
+## License
+
+[MIT](LICENSE) © 2026 asv3nd3r.
